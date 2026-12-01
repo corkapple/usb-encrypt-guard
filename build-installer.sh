@@ -18,10 +18,10 @@ cat <<'MID'
 /bin/mkdir -p /usr/local/libexec
 /usr/bin/base64 -D > /usr/local/libexec/usb-encrypt-guard.sh <<'EOF_SCRIPT'
 MID
-base64 < usb-encrypt-guard.sh
+base64 < usb-encrypt-guard.sh | fold -w 76
 echo "EOF_SCRIPT"
 echo "/usr/bin/base64 -D > \"/Library/LaunchDaemons/\$LABEL.plist\" <<'EOF_PLIST'"
-base64 < "$LABEL.plist"
+base64 < "$LABEL.plist" | fold -w 76
 echo "EOF_PLIST"
 cat <<'TAIL'
 /usr/sbin/chown root:wheel /usr/local/libexec/usb-encrypt-guard.sh "/Library/LaunchDaemons/$LABEL.plist"

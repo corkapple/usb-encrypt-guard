@@ -198,6 +198,14 @@ encrypt_volume() {  # devnode password
   printf '%s' "$pw" | /usr/sbin/diskutil apfs encryptVolume "$dev" -user disk -stdinpassphrase >>"$LOG_FILE" 2>&1
 }
 
+# put a volume back to read-only after a failed encrypt (it was remounted rw for the attempt)
+relock_volume() {  # devnode
+  local d="$1" opts mp
+  mp=$(pget "$(dinfo "$d")" MountPoint)
+  opts=$(/sbin/mount | /usr/bin/grep "^$d on " | /usr/bin/sed 's/.*(\(.*\))$/\1/')
+  lock_readonly "$d" "$mp" "$opts"
+}
+
 handle() {
   local dev="$1" info pinfo fs name uuid whole safe msg btn pw confirm newdev i
   mkdir -p "$STATE_DIR"
@@ -237,6 +245,7 @@ handle() {
         info_dialog "Encryption of \"$name\" has started. You can use the drive normally; it finishes in the background. Keep the drive connected until it completes." note
       else
         log "ERROR: encryptVolume failed for $dev"
+        relock_volume "$dev"
         info_dialog "Encrypting \"$name\" failed. The drive stays read-only. Contact IT if this keeps happening." stop
       fi
       pw=""; rm -f "$STATE_DIR/busy.$whole" ;;
@@ -261,6 +270,7 @@ handle() {
           info_dialog "\"$safe\" has been erased and is now encrypted." note
         else
           log "ERROR: could not encrypt the new volume on /dev/$whole"
+          [[ -n "$newdev" ]] && relock_volume "/dev/$newdev"
           info_dialog "The drive was erased but could not be encrypted. It will be read-only until it is encrypted. Contact IT." stop
         fi
       else
