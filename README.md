@@ -22,7 +22,7 @@ When an **unencrypted external USB volume** is mounted, the script remounts it *
 
 | File | Purpose |
 |---|---|
-| `usb-encrypt-guard.sh` | The guard script (installed to `/usr/local/libexec/`) |
+| `usb-encrypt-guard.sh` | The guard script (installed to `/Library/PrivilegedHelperTools/`) |
 | `com.organization.usb-encrypt-guard.plist` | LaunchDaemon definition |
 | `build-installer.sh` | Builds the single-file installer from the two files above |
 | `install-usb-encrypt-guard.sh` | Self-contained installer (generated; deploy this via Intune) |
@@ -56,7 +56,7 @@ Manual install for testing: `sudo bash install-usb-encrypt-guard.sh`
 
 ```bash
 # What does the script see for every mounted volume?
-sudo /usr/local/libexec/usb-encrypt-guard.sh --status
+sudo /Library/PrivilegedHelperTools/usb-encrypt-guard.sh --status
 
 # Log (script version appears as [vN] in the scan lines; osascript errors are logged too)
 sudo tail -30 /var/log/usb-encrypt-guard.log

@@ -151,7 +151,12 @@ scan() {
   for f in "$STATE_DIR"/*; do
     [[ -e "$f" ]] || continue
     base=$(basename "$f")
-    [[ "$base" == busy.* ]] && continue
+    if [[ "$base" == busy.* ]]; then
+      # a handler killed mid-encrypt (reboot, pkill) would leave this behind and exempt
+      # that disk number forever; drop markers older than 2 hours
+      [[ -n "$(find "$f" -maxdepth 0 -mmin +120 2>/dev/null)" ]] && rm -f "$f"
+      continue
+    fi
     [[ "$present" == *" $base "* ]] || rm -f "$f"
   done
 }

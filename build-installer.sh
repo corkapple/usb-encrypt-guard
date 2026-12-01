@@ -15,8 +15,11 @@ set -e
 HEAD
 echo "LABEL=\"$LABEL\""
 cat <<'MID'
-/bin/mkdir -p /usr/local/libexec
-/usr/bin/base64 -D > /usr/local/libexec/usb-encrypt-guard.sh <<'EOF_SCRIPT'
+# Install into a root-owned system directory (/usr/local/libexec can be user-owned, e.g. Homebrew).
+# Remove the copy older versions installed there.
+/bin/rm -f /usr/local/libexec/usb-encrypt-guard.sh
+/bin/mkdir -p /Library/PrivilegedHelperTools
+/usr/bin/base64 -D > /Library/PrivilegedHelperTools/usb-encrypt-guard.sh <<'EOF_SCRIPT'
 MID
 base64 < usb-encrypt-guard.sh | fold -w 76
 echo "EOF_SCRIPT"
@@ -24,8 +27,8 @@ echo "/usr/bin/base64 -D > \"/Library/LaunchDaemons/\$LABEL.plist\" <<'EOF_PLIST
 base64 < "$LABEL.plist" | fold -w 76
 echo "EOF_PLIST"
 cat <<'TAIL'
-/usr/sbin/chown root:wheel /usr/local/libexec/usb-encrypt-guard.sh "/Library/LaunchDaemons/$LABEL.plist"
-/bin/chmod 755 /usr/local/libexec/usb-encrypt-guard.sh
+/usr/sbin/chown root:wheel /Library/PrivilegedHelperTools/usb-encrypt-guard.sh "/Library/LaunchDaemons/$LABEL.plist"
+/bin/chmod 755 /Library/PrivilegedHelperTools/usb-encrypt-guard.sh
 /bin/chmod 644 "/Library/LaunchDaemons/$LABEL.plist"
 /bin/launchctl bootout "system/$LABEL" 2>/dev/null || true
 /bin/launchctl bootstrap system "/Library/LaunchDaemons/$LABEL.plist"
