@@ -1,8 +1,20 @@
-# usb-encrypt-guard
+# USB Encrypt Guard: enforce USB drive encryption on managed Macs
 
-Enforces encryption of external USB drives on managed macOS devices, without depending on an EDR product.
+![macOS](https://img.shields.io/badge/macOS-Sonoma%20%7C%20Sequoia-lightgrey)
+![Shell](https://img.shields.io/badge/shell-bash-green)
+![Intune](https://img.shields.io/badge/deploy-Intune%20%7C%20Jamf%20%7C%20any%20MDM-blue)
 
-When an **unencrypted external USB volume** is mounted, the script remounts it **read-only** and shows the logged-in user a prompt. Writing is only possible after the drive is encrypted.
+**A free, open-source macOS LaunchDaemon that forces encryption of external USB drives, with no EDR or DLP product needed.** When an unencrypted USB volume is mounted, it is remounted read-only and the user is asked to encrypt it (APFS), eject it, or keep it read-only. Built for IT admins who deploy through Microsoft Intune, and works from any MDM that can run a root script.
+
+## Quick start
+
+```bash
+./build-installer.sh                          # builds install-usb-encrypt-guard.sh
+sudo bash install-usb-encrypt-guard.sh        # test on one Mac
+sudo /Library/PrivilegedHelperTools/usb-encrypt-guard.sh --status
+```
+
+For fleet rollout see [Deploying with Intune](#deploying-with-intune).
 
 ## How it works
 
@@ -87,3 +99,20 @@ Test matrix before wide rollout: encrypted APFS (no action), unencrypted APFS, e
 ```bash
 sudo bash uninstall-usb-encrypt-guard.sh
 ```
+
+## FAQ
+
+**How do I force USB drive encryption on Macs managed with Intune?**
+Upload `install-usb-encrypt-guard.sh` as a macOS shell script (run as root, repeat hourly). The daemon then handles every USB mount.
+
+**Does it work without Defender or another EDR?**
+Yes. It needs only macOS and root. For a true pre-write block, add a device control product alongside it (see [Limitations](#limitations)).
+
+**What happens to unencrypted USB drives?**
+They are mounted read-only straight away. APFS drives can be encrypted in place without losing files. exFAT, FAT and NTFS drives must be erased and re-created as encrypted APFS.
+
+**Are iPhones and Android phones affected?**
+No. Phones don't mount as disks.
+
+**Can IT recover a forgotten drive password?**
+No. There is no key escrow. See [Limitations](#limitations).
