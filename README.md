@@ -116,3 +116,7 @@ No. Phones don't mount as disks.
 
 **Can IT recover a forgotten drive password?**
 No. There is no key escrow. See [Limitations](#limitations).
+
+## License
+
+[MIT](LICENSE)
