@@ -19,7 +19,7 @@ PATH=/usr/bin:/bin:/usr/sbin:/sbin
 export PATH
 
 ### ------------------------------ Configuration ------------------------------
-VERSION="5"
+VERSION="6"
 ORG_TITLE="IT Security"
 ALLOWED_BUS="USB"                 # pipe-separated BusProtocol values, e.g. "USB|Secure Digital"
 MIN_PASSWORD_LENGTH=8
@@ -178,12 +178,19 @@ info_dialog() {  # message [icon]
   ask_user "display dialog \"$(esc "$1")\" with title \"$ORG_TITLE\" buttons {\"OK\"} default button \"OK\" with icon ${2:-note} giving up after 60" >/dev/null
 }
 
+# hidden-answer dialog; an unanswered (timed out) dialog counts as Cancel
+ask_hidden() {  # display dialog arguments
+  ask_user "set r to display dialog $1 giving up after $DIALOG_TIMEOUT
+if gave up of r then error number -128
+text returned of r"
+}
+
 get_password() {  # name -> prints password on success
   local name="$1" p1 p2 tries=0
   while (( tries < 3 )); do
     tries=$((tries+1))
-    p1=$(ask_user "text returned of (display dialog \"Choose a password for the drive \\\"$(esc "$name")\\\".\\n\\nYou need it every time you connect the drive. IT cannot recover it if you forget it.\" default answer \"\" with hidden answer with title \"$ORG_TITLE\" buttons {\"Cancel\",\"OK\"} default button \"OK\" with icon note giving up after $DIALOG_TIMEOUT)") || return 1
-    p2=$(ask_user "text returned of (display dialog \"Enter the password again to confirm.\" default answer \"\" with hidden answer with title \"$ORG_TITLE\" buttons {\"Cancel\",\"OK\"} default button \"OK\" with icon note giving up after $DIALOG_TIMEOUT)") || return 1
+    p1=$(ask_hidden "\"Choose a password for the drive \\\"$(esc "$name")\\\".\\n\\nYou need it every time you connect the drive. IT cannot recover it if you forget it.\" default answer \"\" with hidden answer with title \"$ORG_TITLE\" buttons {\"Cancel\",\"OK\"} default button \"OK\" with icon note") || return 1
+    p2=$(ask_hidden "\"Enter the password again to confirm.\" default answer \"\" with hidden answer with title \"$ORG_TITLE\" buttons {\"Cancel\",\"OK\"} default button \"OK\" with icon note") || return 1
     if [[ "$p1" != "$p2" ]]; then
       info_dialog "The passwords did not match. Please try again." caution; continue
     fi
